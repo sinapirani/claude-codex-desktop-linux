@@ -5,8 +5,8 @@
 #
 # Build:  mkdir -p rpmbuild/SOURCES && rpmbuild -bb --undefine=_disable_source_fetch claude-desktop.spec
 
-%global sha256_x86_64  b96208b207e450b740f7dbe304f6077fed80e7f3d37ddd545991c4e8201564cf
-%global sha256_aarch64 fe6cd8a70f96b96eb4e6b647300cfaee6aaff4ce133a0fbbe11c2cdb775f5a6a
+%global sha256_x86_64  ee0369ee509df6869a6181ea3cf25d0815a8fb802899ab5951b262e468f5b011
+%global sha256_aarch64 a86f623df99609d518b9bb9faa5b306c3af6e7f6aaf6708650a7d3ce5b52224b
 %global repo https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop
 
 %ifarch x86_64
@@ -25,7 +25,7 @@
 %global __arch_install_post %{nil}
 
 Name:           claude-desktop
-Version:        5.11492.5
+Version:        19.28495.1
 Release:        1%{?dist}
 Summary:        Desktop application for Claude.ai (official build, repackaged)
 License:        LicenseRef-Anthropic-Proprietary
