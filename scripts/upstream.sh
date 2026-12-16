@@ -5,7 +5,10 @@
 # Trust chain, all checked here:
 #   keys/<app>-archive-keyring.asc  (the vendor's repo signing key, as shipped
 #     inside the official .deb's postinst)
-#   -> InRelease signature (gpgv) + Valid-Until not in the past (if set)
+#   -> signature of the Release index (gpgv) + Valid-Until not in the past
+#      (if set); like apt: InRelease (inline-signed) if the repo has one,
+#      otherwise Release + its detached Release.gpg
+#      (downloads.claude.ai dropped InRelease in Dec 2026)
 #   -> SHA256 of each Packages index listed in the signed Release
 #   -> SHA256 of each .deb listed in Packages (verified by the package builds)
 #
@@ -29,10 +32,21 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
 gpg --batch --quiet --dearmor <"$key" >"$tmp/keyring.gpg"
-curl -fsSL --retry 3 "$APT_URL/dists/stable/InRelease" -o "$tmp/InRelease"
-gpgv --quiet --keyring "$tmp/keyring.gpg" --output "$tmp/Release" "$tmp/InRelease" 2>"$tmp/gpgv.log" || {
+dists="$APT_URL/dists/stable"
+if curl -fsSL --retry 3 "$dists/InRelease" -o "$tmp/InRelease" 2>/dev/null; then
+  signed=InRelease
+  gpgv --quiet --keyring "$tmp/keyring.gpg" --output "$tmp/Release" "$tmp/InRelease" 2>"$tmp/gpgv.log" || signed=
+elif curl -fsSL --retry 3 "$dists/Release" -o "$tmp/Release" \
+  && curl -fsSL --retry 3 "$dists/Release.gpg" -o "$tmp/Release.gpg"; then
+  signed=Release.gpg
+  gpgv --quiet --keyring "$tmp/keyring.gpg" "$tmp/Release.gpg" "$tmp/Release" 2>"$tmp/gpgv.log" || signed=
+else
+  echo "upstream.sh: $dists has neither InRelease nor Release + Release.gpg" >&2
+  exit 1
+fi
+[[ -n "$signed" ]] || {
   cat "$tmp/gpgv.log" >&2
-  echo "upstream.sh: InRelease signature verification FAILED" >&2
+  echo "upstream.sh: Release signature verification FAILED" >&2
   exit 1
 }
 

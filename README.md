@@ -184,7 +184,8 @@ native packages:
 [`scripts/upstream.sh`](scripts/upstream.sh) `APP` reads the vendor's apt
 repository:
 
-1. Downloads `InRelease` and verifies its GPG signature with the vendor's key,
+1. Downloads `InRelease` (or, if the repository has none, `Release` and its
+   detached `Release.gpg`, as apt does) and verifies its GPG signature with the vendor's key,
    as shipped inside the official `.deb`, and rejects an expired index:
    - Claude Desktop: [`keys/claude-desktop-archive-keyring.asc`](keys/claude-desktop-archive-keyring.asc)
      (fingerprint `31DD DE24 DDFA B679 F42D 7BD2 BAA9 29FF 1A7E CACE`),
